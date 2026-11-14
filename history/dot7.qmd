@@ -277,3 +277,7 @@ title: 0.7 series
   Starting with the 0.7 series, the CRAN release will always have a higher
   version number than the corresponding development versions (e.g.,
   0.7-2 > 0.7-1.2959).
+- Starting with this version (June 2026), parts of lavaan are developed with
+  the assistance of an AI coding tool (Claude, by Anthropic). All such code is
+  reviewed, tested and committed by the lavaan authors, who remain responsible
+  for it. The commits concerned carry a `Co-Authored-By: Claude` trailer.
