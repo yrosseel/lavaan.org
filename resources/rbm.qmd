@@ -13,12 +13,11 @@ consistent, but in small samples they can be noticeably biased. Variance
 components are the classic example: they tend to be too small, and with low
 reliability this bias quietly carries over to loadings, regressions and the standard
 errors built on them. Since version 0.7-3, lavaan can fit models by
-*reduced-bias M-estimation* (RBM), which removes the leading term of this
+*reduced-bias M-estimation* [RBM, @kosmidis2024empirical], which removes the leading term of this
 bias at little extra cost. This page gives a short introduction. Details and
-a simulation study are in @jamil2026bias (preprint on
-[arXiv](https://arxiv.org/abs/2509.25419)).
+a simulation study are in @jamil2026bias.
 
-## A little theory
+## Theory
 
 Let $\ell(\vartheta) = \sum_{i=1}^n \ell_i(\vartheta)$ be the log-likelihood
 of an SEM with free parameters $\vartheta$, and let $\hat\vartheta$ be the ML
