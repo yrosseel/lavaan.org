@@ -1,5 +1,6 @@
 ---
 title: Reduced-bias estimation (RBM)
+author: Haziq Jamil
 bibliography: rbm.bib
 ---
 
