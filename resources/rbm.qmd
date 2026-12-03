@@ -1,0 +1,138 @@
+---
+title: Reduced-bias estimation (RBM)
+---
+
+```{r echo=FALSE, message=FALSE}
+library(lavaan)
+```
+
+Maximum likelihood (ML) estimates of structural equation models are
+consistent, but in small samples they can be noticeably biased. Variance
+components are the classic example: they tend to be too small, and with low
+reliability this bias carries over to loadings, regressions and the standard
+errors built on them. Since version 0.7-3, lavaan can fit models by
+*reduced-bias M-estimation* (RBM), which removes the leading term of this
+bias at little extra cost. This page gives a short introduction. Details and
+a simulation study are in Jamil, Rosseel, Kemp and Kosmidis (2026).
+
+## A little theory
+
+Let $\ell(\vartheta) = \sum_{i=1}^n \ell_i(\vartheta)$ be the log-likelihood
+of an SEM with free parameters $\vartheta$, and let $\hat\vartheta$ be the ML
+estimate. Its bias has the expansion
+$$
+\operatorname{E}(\hat\vartheta - \vartheta) = \frac{b(\vartheta)}{n} + O(n^{-2}),
+$$
+and bias-reduction methods try to get rid of the first term. The RBM
+framework of Kosmidis and Lunardon (2024) does so with two matrices that are
+already available from any ML fit:
+
+- the observed information, $j(\vartheta) = -\nabla\nabla^\top \ell(\vartheta)$, and
+- the outer product of the casewise scores,
+  $e(\vartheta) = \sum_{i=1}^n \nabla \ell_i(\vartheta) \, \nabla \ell_i(\vartheta)^\top$.
+
+From these one builds the penalty
+$$
+P(\vartheta) = -\frac{1}{2} \operatorname{tr}\big\{ j(\vartheta)^{-1} e(\vartheta) \big\},
+$$
+whose gradient $A(\vartheta) = \nabla P(\vartheta)$ cancels, on average, the
+$O(n^{-1})$ bias of the score equations. There are two ways to use it:
+
+- **implicit RBM (iRBM)**: maximise the penalised log-likelihood
+  $$
+  \tilde\vartheta = \arg\max_\vartheta \, \big\{ \ell(\vartheta) + P(\vartheta) \big\};
+  $$
+- **explicit RBM (eRBM)**: fit by ML first, then correct the estimate in one step,
+  $$
+  \vartheta^\dagger = \hat\vartheta + j(\hat\vartheta)^{-1} A(\hat\vartheta).
+  $$
+
+Both estimators have the same asymptotic distribution as the ML estimator, so
+the usual inference still applies. Because the penalty uses the empirical
+$e(\vartheta)$ rather than an expected information, RBM is also fairly robust
+to non-normal data. The explicit version is faster, but nothing keeps the
+corrected estimate inside the parameter space. The implicit version is more
+stable in small samples, and it is the default in lavaan.
+
+## Using RBM in lavaan
+
+To use RBM, set `estimator = "RBM"` in any of the fitting functions (`cfa()`,
+`sem()`, `growth()` or `lavaan()`). As an example, we fit a linear growth
+model to the first 40 cases of the `Demo.growth` data, a sample size where
+the ML variance estimates may well be too small.
+
+```{r comment="", tidy=FALSE}
+model <- ' i =~ 1*t1 + 1*t2 + 1*t3 + 1*t4
+           s =~ 0*t1 + 1*t2 + 2*t3 + 3*t4 '
+dat <- Demo.growth[1:40, ]
+
+fit_rbm <- growth(model, data = dat, estimator = "RBM")
+summary(fit_rbm)
+```
+
+The output reports the estimator as `IRB-ML`: implicit reduced-bias ML. A
+few things differ from a standard ML fit:
+
+- only the point estimates change. The model test statistic, the fit
+  measures and the log-likelihood are the usual ML ones, evaluated at the
+  RBM estimates;
+- standard errors are sandwich (robust) standard errors, based on the
+  observed information;
+- the data must be continuous, and missing values are handled by listwise
+  deletion (for now).
+
+For the explicit version, use the `rbm_method` element of `estimator.args`:
+
+```{r comment="", tidy=FALSE}
+fit_erbm <- growth(model, data = dat, estimator = "RBM",
+                   estimator.args = list(rbm_method = "explicit"))
+```
+
+The output then reports the estimator as `ERB-ML`. Finally, compare the
+three sets of estimates:
+
+```{r comment="", tidy=FALSE}
+fit_ml <- growth(model, data = dat)
+round(cbind(ML   = coef(fit_ml),
+            iRBM = coef(fit_rbm),
+            eRBM = coef(fit_erbm)), 3)
+```
+
+The differences are small here, as they should be: RBM removes a bias of
+order $1/n$, so it moves the estimates by roughly that amount. Note how the
+variances of the latent intercept and slope (`i~~i` and `s~~s`) move upward,
+the direction in which their ML estimates are biased. In larger samples, the
+three estimators give almost the same answer.
+
+## When to use it
+
+RBM is worth considering when the sample is small (say, below 100–200
+cases), when reliability is low, or when you care about unbiased variance
+components. In the simulations of Jamil et al. (2026), for a two-factor SEM
+and a latent growth curve model with sample sizes from 15 to 1000, both RBM
+estimators
+
+- reduced the mean bias of ML, often substantially, without inflating its
+  mean squared error,
+- improved the coverage of Wald confidence intervals, and
+- kept these gains under non-normal data.
+
+They were also much faster than bootstrap or jackknife bias correction,
+which refit the model hundreds of times. RBM needs a single (penalised)
+optimisation. The implicit version does compute the information matrices at
+each step of the optimiser, so it is slower than ML, and its run time grows
+with the number of free parameters. For large models, the explicit version is
+a cheap alternative, as long as the corrected solution is admissible.
+
+## References
+
+Jamil, H., Rosseel, Y., Kemp, O., & Kosmidis, I. (2026). Bias-reduced
+estimation of structural equation models. *Structural Equation Modeling: A
+Multidisciplinary Journal*, 33(3), 376–392.
+<https://doi.org/10.1080/10705511.2025.2610462>. Preprint:
+[arXiv:2509.25419](https://arxiv.org/abs/2509.25419).
+
+Kosmidis, I., & Lunardon, N. (2024). Empirical bias-reducing adjustments to
+estimating functions. *Journal of the Royal Statistical Society Series B:
+Statistical Methodology*, 86(1), 62–89.
+<https://doi.org/10.1093/jrsssb/qkad083>
