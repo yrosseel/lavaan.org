@@ -12,6 +12,8 @@ From? Published paper by Yves Rosseel and Marc Vidal in the British Journal of M
 
 -   The Pairwise Likelihood Method for Structural Equation Modelling with ordinal variables and data with missing values using the R package lavaan: [PDF file](https://users.ugent.be/~yrosseel/lavaan/pml/PL_Tutorial.pdf), [Dataset](https://users.ugent.be/~yrosseel/lavaan/pml/ESS5Police.RData), [Tutorial_Rcommands.R](https://users.ugent.be/~yrosseel/lavaan/pml/Tutorial_Rcommands.R). Prepared by Myrsini Katsikatsou (formerly from the [LSE](https://www.lse.ac.uk/)). Read also these notes: [Readme.txt](https://users.ugent.be/~yrosseel/lavaan/pml/README.TXT).
 
+-   Reduced-bias estimation of SEMs in small samples, using `estimator = "RBM"`: a short [tutorial](/resources/rbm.html) with a little theory and examples. Prepared by [Haziq Jamil](https://haziqj.ml), based on Jamil, Rosseel, Kemp and Kosmidis (2026), *Structural Equation Modeling*: [doi:10.1080/10705511.2025.2610462](https://doi.org/10.1080/10705511.2025.2610462) ([arXiv preprint](https://arxiv.org/abs/2509.25419)).
+
 -  How to evaluate theory-based hypotheses in a lavaan model using
 the GORICA: [PDF file](https://users.ugent.be/~yrosseel/lavaan/goric/Tutorial_GORIC_restriktor_lavaan.pdf), [HTML file](https://users.ugent.be/~yrosseel/lavaan/goric/Tutorial_GORIC_restriktor_lavaan.html). Prepared by [Rebecca Kuiper](https://www.uu.nl/staff/RMKuiper) from [Utrecht University](https://www.uu.nl/staff/organisationalchart/fsw/56/278).
 
