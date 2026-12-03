@@ -9,7 +9,7 @@ library(lavaan)
 Maximum likelihood (ML) estimates of structural equation models are
 consistent, but in small samples they can be noticeably biased. Variance
 components are the classic example: they tend to be too small, and with low
-reliability this bias carries over to loadings, regressions and the standard
+reliability this bias quietly carries over to loadings, regressions and the standard
 errors built on them. Since version 0.7-3, lavaan can fit models by
 *reduced-bias M-estimation* (RBM), which removes the leading term of this
 bias at little extra cost. This page gives a short introduction. Details and
@@ -23,7 +23,8 @@ estimate. Its bias has the expansion
 $$
 \operatorname{E}(\hat\vartheta - \vartheta) = \frac{b(\vartheta)}{n} + O(n^{-2}),
 $$
-and bias-reduction methods try to get rid of the first term. The RBM
+and bias-reduction methods try to get rid of the first term. That is, they
+aim for an estimator whose bias is of order $n^{-2}$ instead. The RBM
 framework of Kosmidis and Lunardon (2024) does so with two matrices that are
 already available from any ML fit:
 
@@ -31,7 +32,7 @@ already available from any ML fit:
 - the outer product of the casewise scores,
   $e(\vartheta) = \sum_{i=1}^n \nabla \ell_i(\vartheta) \, \nabla \ell_i(\vartheta)^\top$.
 
-From these one builds the penalty
+From these, we build the penalty
 $$
 P(\vartheta) = -\frac{1}{2} \operatorname{tr}\big\{ j(\vartheta)^{-1} e(\vartheta) \big\},
 $$
@@ -49,7 +50,7 @@ $O(n^{-1})$ bias of the score equations. There are two ways to use it:
 
 Both estimators have the same asymptotic distribution as the ML estimator, so
 the usual inference still applies. Because the penalty uses the empirical
-$e(\vartheta)$ rather than an expected information, RBM is also fairly robust
+$e(\vartheta)$ instead of an expected information, RBM is also fairly robust
 to non-normal data. The explicit version is faster, but nothing keeps the
 corrected estimate inside the parameter space. The implicit version is more
 stable in small samples, and it is the default in lavaan.
@@ -100,7 +101,7 @@ round(cbind(ML   = coef(fit_ml),
 
 The differences are small here, as they should be: RBM removes a bias of
 order $1/n$, so it moves the estimates by roughly that amount. Note how the
-variances of the latent intercept and slope (`i~~i` and `s~~s`) move upward,
+variances of the latent intercept and slope (`i~~i` and `s~~s`) move upwards,
 the direction in which their ML estimates are biased. In larger samples, the
 three estimators give almost the same answer.
 
