@@ -1,5 +1,6 @@
 ---
 title: Reduced-bias estimation (RBM)
+bibliography: rbm.bib
 ---
 
 ```{r echo=FALSE, message=FALSE}
@@ -13,7 +14,8 @@ reliability this bias quietly carries over to loadings, regressions and the stan
 errors built on them. Since version 0.7-3, lavaan can fit models by
 *reduced-bias M-estimation* (RBM), which removes the leading term of this
 bias at little extra cost. This page gives a short introduction. Details and
-a simulation study are in Jamil, Rosseel, Kemp and Kosmidis (2026).
+a simulation study are in @jamil2026bias (preprint on
+[arXiv](https://arxiv.org/abs/2509.25419)).
 
 ## A little theory
 
@@ -25,7 +27,7 @@ $$
 $$
 and bias-reduction methods try to get rid of the first term. That is, they
 aim for an estimator whose bias is of order $n^{-2}$ instead. The RBM
-framework of Kosmidis and Lunardon (2024) does so with two matrices that are
+framework of @kosmidis2024empirical does so with two matrices that are
 already available from any ML fit:
 
 - the observed information, $j(\vartheta) = -\nabla\nabla^\top \ell(\vartheta)$, and
@@ -109,17 +111,17 @@ three estimators give almost the same answer.
 
 RBM is worth considering when the sample is small (say, below 100–200
 cases), when reliability is low, or when you care about unbiased variance
-components. In the simulations of Jamil et al. (2026), for a two-factor SEM
-and a latent growth curve model with sample sizes from 15 to 1000, both RBM
-estimators
+components. In the simulations of @jamil2026bias, which follow the design
+of @dhaene2022resampling, for a two-factor SEM and a latent growth curve
+model with sample sizes from 15 to 1000, both RBM estimators
 
 - reduced the mean bias of ML, often substantially, without inflating its
   mean squared error,
 - improved the coverage of Wald confidence intervals, and
 - kept these gains under non-normal data.
 
-They were also much faster than bootstrap or jackknife bias correction,
-which refit the model hundreds of times. RBM needs a single (penalised)
+They were also much faster than bootstrap or jackknife bias correction
+[@dhaene2022resampling], which refit the model hundreds of times. RBM needs a single (penalised)
 optimisation. The implicit version does compute the information matrices at
 each step of the optimiser, so it is slower than ML, and its run time grows
 with the number of free parameters. For large models, the explicit version is
@@ -127,13 +129,5 @@ a cheap alternative, as long as the corrected solution is admissible.
 
 ## References
 
-Jamil, H., Rosseel, Y., Kemp, O., & Kosmidis, I. (2026). Bias-reduced
-estimation of structural equation models. *Structural Equation Modeling: A
-Multidisciplinary Journal*, 33(3), 376–392.
-<https://doi.org/10.1080/10705511.2025.2610462>. Preprint:
-[arXiv:2509.25419](https://arxiv.org/abs/2509.25419).
-
-Kosmidis, I., & Lunardon, N. (2024). Empirical bias-reducing adjustments to
-estimating functions. *Journal of the Royal Statistical Society Series B:
-Statistical Methodology*, 86(1), 62–89.
-<https://doi.org/10.1093/jrsssb/qkad083>
+::: {#refs}
+:::
